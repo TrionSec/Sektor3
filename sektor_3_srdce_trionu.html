@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEKTOR 3: Srdce Trionu — Rodinná sci-fi stolní a 3D hra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & ZÁKLADNÍ NASTAVENÍ
+       ========================================================================== */
+    :root {
+      --bg-deep: #060914;
+      --bg-surface: rgba(13, 19, 38, 0.72);
+      --bg-surface-strong: rgba(15, 23, 46, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      /* Barvy frakcí */
+      --fed: #38bdf8;
+      --fed-glow: rgba(56, 189, 248, 0.35);
+      --ul: #c084fc;
+      --ul-glow: rgba(192, 132, 252, 0.35);
+      --str: #fbbf24;
+      --str-glow: rgba(251, 191, 36, 0.35);
+
+      /* Aktivní akcent (dynamicky se mění podle zvolené frakce) */
+      --accent: var(--fed);
+      --accent-glow: var(--fed-glow);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --nav-height: 70px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 25%, rgba(192, 132, 252, 0.12), transparent 42%),
+        radial-gradient(circle at 50% 80%, rgba(251, 191, 36, 0.08), transparent 45%),
+        var(--bg-deep);
+    }
+
+    /* Animované vesmírné pozadí */
+    #starfield {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    section {
+      padding: 88px 0;
+      position: relative;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 48px;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--fed);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 4vw, 2.6rem);
+      font-weight: 800;
+      margin-bottom: 14px;
+      line-height: 1.2;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Glassmorphism panely */
+    .glass {
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Tlačítka */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #03101d;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.55);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      color: #1c1002;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(251, 191, 36, 0.55);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .btn-sm {
+      padding: 9px 14px;
+      font-size: 0.85rem;
+    }
+
+    /* ==========================================================================
+       NAVIGACE
+       ========================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--nav-height);
+      z-index: 100;
+      background: rgba(6, 9, 20, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--fed), var(--ul), var(--str));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    .nav-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.3rem;
+    }
+
+    /* ==========================================================================
+       SEKCE 1: HERO & MECHANIKY
+       ========================================================================== */
+    .hero {
+      padding-top: calc(var(--nav-height) + 64px);
+      padding-bottom: 72px;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: var(--str);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 8vw, 5.4rem);
+      font-weight: 900;
+      line-height: 1.02;
+      background: linear-gradient(180deg, #ffffff 20%, #bae6fd 70%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 32px rgba(56, 189, 248, 0.28));
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle-display {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.1rem, 3vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: var(--str);
+      text-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+      margin-bottom: 24px;
+    }
+
+    .hero-desc {
+      max-width: 720px;
+      margin: 0 auto 36px;
+      font-size: clamp(1rem, 2.2vw, 1.18rem);
+      color: #cbd5e1;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 60px;
+    }
+
+    .mechanics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      text-align: left;
+    }
+
+    .mechanic-card {
+      padding: 26px;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .mechanic-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .mechanic-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .mechanic-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .mechanic-card p {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       SEKCE 2: FRAKCE, KARTY S VODOZNAKEM & 3D MODELY
+       ========================================================================== */
+    .faction-section {
+      --accent: var(--fed);
+      --accent-glow: var(--fed-glow);
+    }
+
+    .faction-section[data-faction="ul"] {
+      --accent: var(--ul);
+      --accent-glow: var(--ul-glow);
+    }
+
+    .faction-section[data-faction="strazci"] {
+      --accent: var(--str);
+      --accent-glow: var(--str-glow);
+    }
+
+    .faction-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .faction-tab {
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .faction-tab .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .faction-tab.active {
+      color: #fff;
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 22px var(--accent-glow);
+    }
+
+    .view-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .view-btn {
+      padding: 8px 18px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .view-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .faction-summary {
+      padding: 20px 26px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-left: 4px solid var(--accent);
+    }
+
+    .faction-summary h3 {
+      font-size: 1.25rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .faction-stats-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Mřížka karet jednotek */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 20px;
+    }
+
+    .unit-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(20, 29, 54, 0.92), rgba(9, 13, 28, 0.96));
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .unit-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 20px var(--accent-glow);
+    }
+
+    .unit-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .unit-name {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .unit-count {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .unit-hp {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #060914;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    /* Vizuál karty + diagonální ochranný vodoznak */
+    .unit-art-wrap {
+      position: relative;
+      height: 155px;
+      background: radial-gradient(circle at 50% 45%, var(--accent-glow), rgba(6, 9, 20, 0.95) 75%);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .unit-art-svg {
+      width: 112px;
+      height: 112px;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+      pointer-events: none;
+    }
+
+    .watermark-overlay {
+      position: absolute;
+      inset: -40%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 22px;
+      transform: rotate(-28deg);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .watermark-line {
+      white-space: nowrap;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      color: rgba(255, 255, 255, 0.22);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .unit-card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+      flex: 1;
+    }
+
+    .unit-stat-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .unit-stat-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .unit-stat-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .unit-stat-val {
+      color: #fff;
+      text-align: right;
+      font-weight: 500;
+    }
+
+    /* 3D Modely náhled */
+    .stl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .stl-card {
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stl-preview-box {
+      position: relative;
+      height: 120px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 50% 40%, #334155, #0f172a);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stl-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(6, 9, 20, 0.78);
+      color: #cbd5e1;
+      z-index: 4;
+    }
+
+    /* ==========================================================================
+       SEKCE 3: INTERAKTIVNÍ LODNÍ DENÍK (HLAVNÍ WOW PRVEK)
+       ========================================================================== */
+    .logbook-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Lišta Kapitánského kódu */
+    .code-bar {
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      background: linear-gradient(90deg, rgba(15, 23, 46, 0.9), rgba(30, 24, 15, 0.75));
+    }
+
+    .code-display-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .code-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--str);
+      font-weight: 700;
+    }
+
+    .captain-code-box {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: rgba(6, 9, 20, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fff;
+    }
+
+    .code-load-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-input {
+      background: rgba(6, 9, 20, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 9px 14px;
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.88rem;
+      width: 195px;
+      text-transform: uppercase;
+    }
+
+    .code-input:focus {
+      outline: none;
+      border-color: var(--str);
+    }
+
+    /* Hvězdná mapa + zápis bitvy */
+    .logbook-main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .map-panel {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .map-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .map-svg-wrap {
+      width: 100%;
+      background: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.12), rgba(6, 9, 20, 0.85) 70%);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .map-progress-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .prog-pill {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .prog-pill .name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .prog-pill .val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Formulář pro zápis bitvy */
+    .battle-panel {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(6, 9, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .form-select:focus {
+      outline: none;
+      border-color: var(--fed);
+    }
+
+    .battle-hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 12px;
+      border-radius: 10px;
+      border-left: 3px solid var(--str);
+    }
+
+    /* Dramatický panel nově odemčeného příběhu */
+    .reveal-panel {
+      padding: 28px;
+      border: 1.5px solid rgba(251, 191, 36, 0.4);
+      background: linear-gradient(135deg, rgba(16, 25, 52, 0.95), rgba(28, 18, 42, 0.92));
+      display: none;
+      animation: fadeSlideIn 0.4s ease;
+    }
+
+    .reveal-panel.visible {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 16px;
+    }
+
+    .story-box {
+      padding: 20px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 9, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .story-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .story-box h4 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .story-box p {
+      font-size: 0.93rem;
+      color: #cbd5e1;
+    }
+
+    .perk-badge {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(192, 132, 252, 0.14);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #e9d5ff;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Knihovna záznamů */
+    .library-panel {
+      padding: 24px;
+    }
+
+    .library-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .lib-tab {
+      padding: 9px 18px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .lib-tab.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .library-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .entry-item {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background 0.2s;
+    }
+
+    .entry-item.unlocked {
+      cursor: pointer;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .entry-item.unlocked:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .entry-item.locked {
+      opacity: 0.55;
+    }
+
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .entry-content {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      display: none;
+    }
+
+    .entry-item.open .entry-content {
+      display: block;
+    }
+
+    /* ==========================================================================
+       SEKCE 4: E-SHOP / EDICE
+       ========================================================================== */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .price-card {
+      padding: 30px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: transform 0.22s ease;
+    }
+
+    .price-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .price-card.featured {
+      border: 2px solid var(--str);
+      box-shadow: 0 0 36px rgba(251, 191, 36, 0.18);
+      background: linear-gradient(180deg, rgba(30, 26, 18, 0.85), rgba(13, 19, 38, 0.92));
+    }
+
+    .popular-ribbon {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      color: #1c1002;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .price-title {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .price-amount {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .price-sub {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 28px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .feature-list .check {
+      color: var(--fed);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .price-card.featured .feature-list .check {
+      color: var(--str);
+    }
+
+    /* ==========================================================================
+       MODÁLNÍ OKNA & TOAST OZNÁMENÍ
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 15, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      padding: 28px;
+      background: #0d1428;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      position: relative;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-input, .modal-textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(6, 9, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 0.94rem;
+    }
+
+    .modal-textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 300;
+      padding: 13px 20px;
+      border-radius: 12px;
+      background: rgba(15, 23, 46, 0.96);
+      border: 1px solid var(--fed);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.28s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       PATIČKA & RESPONZIVITA
+       ========================================================================== */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 36px 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 960px) {
+      .mechanics-grid,
+      .pricing-grid,
+      .logbook-main-grid,
+      .reveal-grid,
+      .library-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-toggle {
+        display: grid;
+        place-items: center;
+      }
+
+      .nav-links {
+        position: fixed;
+        top: var(--nav-height);
+        left: 0;
+        width: 100%;
+        background: rgba(6, 9, 20, 0.97);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        flex-direction: column;
+        padding: 20px;
+        gap: 16px;
+        display: none;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      section {
+        padding: 64px 0;
+      }
+
+      .code-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animované hvězdné pozadí -->
+  <canvas id="starfield"></canvas>
+
+  <!-- Horní fixní navigace -->
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="#o-hre" class="brand">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#060914" stroke-width="2.5">
+            <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/>
+          </svg>
+        </span>
+        <span>SEKTOR 3</span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#o-hre">O hře</a></li>
+        <li><a href="#frakce">Frakce &amp; Náhledy</a></li>
+        <li><a href="#denik">Lodní deník</a></li>
+        <li><a href="#edice">Edice &amp; Stažení</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       SEKCE 1: HERO & PŘÍBĚHOVÝ ÚVOD
+       ======================================================================== -->
+  <header class="hero" id="o-hre">
+    <div class="container">
+      <div class="hero-eyebrow">✦ Rodinná sci-fi stolní &amp; 3D tisknutelná hra ✦</div>
+      <h1>SEKTOR 3</h1>
+      <div class="hero-subtitle-display">SRDCE TRIONU</div>
+      <p class="hero-desc">
+        Sektor 3 je zakázaná soustava ukrytá za mlhovinou. Staré hvězdné mapy tvrdí, že uvnitř leží legendární
+        <strong>Srdce Trionu</strong>. Vytiskni si karty a 3D figurky doma, hoď houbičkou a vydej se za pokladem.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#denik" class="btn btn-gold">📖 Otevřít Lodní deník (Kampaň)</a>
+        <a href="#edice" class="btn btn-primary">📦 Získat hru (Print &amp; Play + 3D STL)</a>
+      </div>
+
+      <div class="mechanics-grid">
+        <article class="glass mechanic-card">
+          <div class="mechanic-icon">🛡️</div>
+          <h3>Pravidlo lehání (2 HP)</h3>
+          <p>
+            Zraněná 2HP figurka si na bojišti jednoduše lehne. Okamžitě bez počítání žetonů vidíte, kolik komu zbývá životů.
+          </p>
+        </article>
+
+        <article class="glass mechanic-card">
+          <div class="mechanic-icon">🎯</div>
+          <h3>Hod houbičkou + dlaň</h3>
+          <p>
+            Plošné útoky (Atomovka, Orbitální paprsek, Bouře) rozhoduje šikovnost hodem kulatou houbičkou a měřením dětskou dlaní.
+          </p>
+        </article>
+
+        <article class="glass mechanic-card">
+          <div class="mechanic-icon">🗺️</div>
+          <h3>Živý příběh (5 výher)</h3>
+          <p>
+            Každá výhra odemyká souřadnice k pokladu. Každá prohra odhaluje skrytou mytologii Sektoru 3 a dává výhodu do další bitvy.
+          </p>
+        </article>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       SEKCE 2: FRAKCE, NÁHLEDY KARET S VODOZNAKEM & 3D MODELY
+       ======================================================================== -->
+  <section id="frakce" class="faction-section" data-faction="federace">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge">Tři vyvážené armády</div>
+        <h2 class="section-title">Frakce &amp; Náhledy jednotek</h2>
+        <p class="section-subtitle">
+          Přepni frakci a prohlédni si přesné statistiky karet i 13 robustních 3D modelů optimalizovaných pro domácí FDM tisk.
+        </p>
+      </div>
+
+      <!-- Přepínač frakcí -->
+      <div class="faction-tabs" role="tablist">
+        <button class="faction-tab active" data-faction-btn="federace">
+          <span class="dot" style="background: var(--fed);"></span> Federace
+        </button>
+        <button class="faction-tab" data-faction-btn="ul">
+          <span class="dot" style="background: var(--ul);"></span> Úl
+        </button>
+        <button class="faction-tab" data-faction-btn="strazci">
+          <span class="dot" style="background: var(--str);"></span> Strážci
+        </button>
+      </div>
+
+      <!-- Přepínač: Karty jednotek vs. 3D modely -->
+      <div class="view-switcher">
+        <button class="view-btn active" id="btnViewCards">🃏 Náhled karet (s vodoznakem)</button>
+        <button class="view-btn" id="btnViewStl">🧊 Ukázka 3D modelů (13 STL)</button>
+      </div>
+
+      <!-- Souhrn vybrané frakce -->
+      <div class="glass faction-summary" id="factionSummary"></div>
+
+      <!-- Kontejner pro karty jednotek -->
+      <div class="cards-grid" id="cardsGrid" oncontextmenu="return false;"></div>
+
+      <!-- Kontejner pro 3D modely (skrytý ve výchozím stavu) -->
+      <div id="stlContainer" style="display: none;" oncontextmenu="return false;">
+        <div class="glass" style="padding: 18px 22px; margin-bottom: 20px; font-size: 0.92rem; color: #cbd5e1;">
+          <strong>Navrženo pro dětské ruce a FDM tisk:</strong> Všech 13 unikátních jednotek má zesílené proporce bez tenkých antén a křehkých výstupků. Letecké jednotky sedí na jednolitém krystalovém podstavci – zvládnou i přímý zásah houbičkou.
+        </div>
+        <div class="stl-grid" id="stlGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SEKCE 3: INTERAKTIVNÍ LODNÍ DENÍK – ZÁHADA SEKTORU 3
+       ======================================================================== -->
+  <section id="denik">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge" style="color: var(--str);">Interaktivní kampaň pro stůl i tablet</div>
+        <h2 class="section-title">Lodní deník: Záhada Sektoru 3</h2>
+        <p class="section-subtitle">
+          Po každé dohrané partii zapiš vítěze i poraženého. Vítěz získá dílek hvězdné mapy k Srdci Trionu, poražený odhalí tajný záznam z ústupu. Postup se ukládá automaticky.
+        </p>
+      </div>
+
+      <div class="logbook-wrapper">
+        <!-- Lišta Kapitánského kódu -->
+        <div class="glass code-bar">
+          <div class="code-display-group">
+            <div>
+              <div class="code-label">Tvůj Kapitánský kód</div>
+              <div class="captain-code-box" id="captainCodeDisplay">S3-F0U0G0-M000</div>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btnCopyCode">📋 Kopírovat kód</button>
+          </div>
+
+          <div class="code-load-group">
+            <input type="text" class="code-input" id="loadCodeInput" placeholder="S3-F2U1G0-M120" maxlength="16">
+            <button class="btn btn-primary btn-sm" id="btnLoadCode">Načíst kód</button>
+            <button class="btn btn-outline btn-sm" id="btnResetCampaign" title="Začít novou výpravu">🔄 Nová výprava</button>
+          </div>
+        </div>
+
+        <!-- Hlavní mřížka: Hvězdná mapa + Zápis bitvy -->
+        <div class="logbook-main-grid">
+          <!-- Hvězdná mapa (SVG) -->
+          <div class="glass map-panel">
+            <div class="map-header">
+              <h3 style="font-size: 1.1rem;">Hvězdná mapa k Srdci Trionu</h3>
+              <span style="font-size: 0.82rem; color: var(--text-muted);">5 výher = odhalení pokladu</span>
+            </div>
+
+            <div class="map-svg-wrap">
+              <svg id="starMapSvg" viewBox="0 0 600 320" width="100%" height="auto" style="display: block;">
+                <defs>
+                  <radialGradient id="heartGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fde047" stop-opacity="0.95"/>
+                    <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- Jemná mřížka sektoru -->
+                <circle cx="300" cy="160" r="135" fill="none" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 6"/>
+                <circle cx="300" cy="160" r="85" fill="none" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 5"/>
+
+                <!-- Cesty tří frakcí -->
+                <path d="M 55 275 Q 150 235 300 160" fill="none" stroke="rgba(56,189,248,0.3)" stroke-width="2.5"/>
+                <path d="M 545 275 Q 450 235 300 160" fill="none" stroke="rgba(192,132,252,0.3)" stroke-width="2.5"/>
+                <path d="M 300 25 Q 300 90 300 160" fill="none" stroke="rgba(251,191,36,0.3)" stroke-width="2.5"/>
+
+                <!-- Srdce Trionu uprostřed -->
+                <circle cx="300" cy="160" r="44" fill="url(#heartGlow)"/>
+                <polygon points="300,136 318,160 300,184 282,160" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/>
+                <text x="300" y="206" text-anchor="middle" fill="#fde047" font-family="Orbitron, sans-serif" font-size="11" font-weight="700">SRDCE TRIONU</text>
+
+                <!-- Popisky startů -->
+                <text x="55" y="302" text-anchor="middle" fill="#38bdf8" font-family="Orbitron, sans-serif" font-size="10" font-weight="700">FEDERACE</text>
+                <text x="545" y="302" text-anchor="middle" fill="#c084fc" font-family="Orbitron, sans-serif" font-size="10" font-weight="700">ÚL</text>
+                <text x="300" y="16" text-anchor="middle" fill="#fbbf24" font-family="Orbitron, sans-serif" font-size="10" font-weight="700">STRÁŽCI</text>
+
+                <!-- Dynamicky vykreslené uzly (5 pro každou frakci) -->
+                <g id="mapNodesLayer"></g>
+              </svg>
+            </div>
+
+            <div class="map-progress-row">
+              <div class="prog-pill">
+                <div class="name" style="color: var(--fed);">Federace</div>
+                <div class="val" id="progFed">0 / 5</div>
+              </div>
+              <div class="prog-pill">
+                <div class="name" style="color: var(--ul);">Úl</div>
+                <div class="val" id="progUl">0 / 5</div>
+              </div>
+              <div class="prog-pill">
+                <div class="name" style="color: var(--str);">Strážci</div>
+                <div class="val" id="progStr">0 / 5</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zapsat výsledek bitvy -->
+          <div class="glass battle-panel">
+            <div>
+              <h3 style="font-size: 1.15rem; margin-bottom: 6px;">Zapsat výsledek bitvy</h3>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 18px;">
+                Dohráli jste partii u stolu? Zadej výsledek a odemkni další část dobrodružství.
+              </p>
+
+              <div class="form-group" style="margin-bottom: 14px;">
+                <label for="winnerSelect">🏆 Kdo vyhrál bitvu?</label>
+                <select id="winnerSelect" class="form-select">
+                  <option value="federace">Federace (Modrá)</option>
+                  <option value="ul">Úl (Fialová)</option>
+                  <option value="strazci">Strážci (Zlatá)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="loserSelect">🛡️ Kdo ustoupil (odhalí mytologii)?</label>
+                <select id="loserSelect" class="form-select">
+                  <option value="ul">Úl (Fialová)</option>
+                  <option value="strazci">Strážci (Zlatá)</option>
+                  <option value="federace">Federace (Modrá)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="battle-hint">
+              <strong>Tip pro hraní s dětmi:</strong> I prohra je odměna – poražená frakce při ústupu objeví tajný záznam z historie Sektoru 3 a získá malou výhodu do dalšího kola!
+            </div>
+
+            <button class="btn btn-gold" id="btnLogBattle" style="width: 100%;">
+              ✦ Zapsat do deníku &amp; odemknout příběh
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel nově odemčeného příběhu -->
+        <div class="glass reveal-panel" id="revealPanel">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+            <h3 style="font-size: 1.2rem; color: var(--str);">✦ Nové záznamy v Lodním deníku!</h3>
+            <button class="btn btn-outline btn-sm" id="btnCloseReveal">Skrýt</button>
+          </div>
+          <div class="reveal-grid">
+            <div class="story-box" id="revealWinnerBox"></div>
+            <div class="story-box" id="revealLoserBox"></div>
+          </div>
+        </div>
+
+        <!-- Knihovna odemčených záznamů -->
+        <div class="glass library-panel">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+            <h3 style="font-size: 1.15rem;">📚 Knihovna záznamů Sektoru 3</h3>
+            <div class="library-tabs" id="libraryTabs" style="margin-bottom: 0;">
+              <button class="lib-tab active" data-lib="federace">Federace</button>
+              <button class="lib-tab" data-lib="ul">Úl</button>
+              <button class="lib-tab" data-lib="strazci">Strážci</button>
+            </div>
+          </div>
+
+          <div class="library-columns">
+            <div>
+              <h4 style="font-size: 0.95rem; color: var(--str); margin-bottom: 4px;">🗺️ Cesta k Srdci Trionu (Výhry)</h4>
+              <div class="entry-list" id="libChaptersList"></div>
+            </div>
+            <div>
+              <h4 style="font-size: 0.95rem; color: var(--ul); margin-bottom: 4px;">🔮 Tajné záznamy z ústupu (Mytologie)</h4>
+              <div class="entry-list" id="libMythList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SEKCE 4: E-SHOP / EDICE KE STAŽENÍ & HLÍDACÍ PES
+       ======================================================================== -->
+  <section id="edice">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge">Vytiskni doma ještě dnes</div>
+        <h2 class="section-title">Edice &amp; Stažení</h2>
+        <p class="section-subtitle">
+          Kompletní Print &amp; Play balíčky včetně 3D STL souborů. Zaplatíš jednou, tiskneš doma pro celou rodinu.
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Základní sada -->
+        <article class="glass price-card">
+          <div>
+            <h3 class="price-title">Základní sada</h3>
+            <div class="price-amount">200 Kč</div>
+            <div class="price-sub">Digitální Print &amp; Play PDF + 3D STL</div>
+            <ul class="feature-list">
+              <li><span class="check">✓</span> Kompletní archy karet 3×3 na A4 (včetně rubu, pasuje do standardních obalů)</li>
+              <li><span class="check">✓</span> Přehledná jednostránková pravidla</li>
+              <li><span class="check">✓</span> 13 unikátních 3D STL modelů jednotek (robustní FDM tisk)</li>
+              <li><span class="check">✓</span> 3D STL pořadač / krabička na karty</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary" style="width: 100%;" onclick="openCheckoutModal('Základní sada (Print & Play + 3D STL)', '200 Kč')">
+            Koupit za 200 Kč
+          </button>
+        </article>
+
+        <!-- Sběratelská sada -->
+        <article class="glass price-card featured">
+          <div class="popular-ribbon">★ Nejoblíbenější</div>
+          <div>
+            <h3 class="price-title" style="color: var(--str);">Sběratelská sada</h3>
+            <div class="price-amount">400 Kč</div>
+            <div class="price-sub">Komplet + 3D speciální prvky na bojiště</div>
+            <ul class="feature-list">
+              <li><span class="check">✓</span> <strong>Vše ze Základní sady</strong> (karty, pravidla, 13 STL jednotek)</li>
+              <li><span class="check">✓</span> 3D STL speciálky: Orbitální barák, Podzemní červ, Voranův artefakt, EMP věž, Naleziště krystalů</li>
+              <li><span class="check">✓</span> 3D šablona výbuchu (velikost dětské dlaně s výřezem pro houbičku)</li>
+              <li><span class="check">✓</span> Rozšířený přístup a bonusy do Lodního deníku</li>
+            </ul>
+          </div>
+          <button class="btn btn-gold" style="width: 100%;" onclick="openCheckoutModal('Sběratelská sada (Komplet + 3D speciálky)', '400 Kč')">
+            Koupit za 400 Kč
+          </button>
+        </article>
+
+        <!-- Fyzická edice -->
+        <article class="glass price-card">
+          <div>
+            <h3 class="price-title">Fyzická 3D tištěná edice</h3>
+            <div class="price-amount" style="font-size: 1.65rem; padding: 6px 0; color: var(--text-muted);">Připravujeme</div>
+            <div class="price-sub">Kompletní krabice až domů bez tiskárny</div>
+            <ul class="feature-list">
+              <li><span class="check">✓</span> Kompletně vytištěné 3D figurky (modrá, fialová, zlatá)</li>
+              <li><span class="check">✓</span> Zalaminované barevné karty v ochranných obalech</li>
+              <li><span class="check">✓</span> Kulatá herní houbička a kostky přímo v balení</li>
+              <li><span class="check">✓</span> Omezená první série podle zájmu hráčů</li>
+            </ul>
+          </div>
+          <button class="btn btn-outline" style="width: 100%;" onclick="openWatchdogModal()">
+            🔔 Mám zájem (Hlídací pes)
+          </button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Patička -->
+  <footer>
+    <div class="container">
+      <p><strong>SEKTOR 3: Srdce Trionu</strong> • Nezávislá rodinná stolní hra • Připraveno pro GitHub Pages</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODÁLNÍ OKNA (E-shop, Hlídací pes, Reset kampaně)
+       ======================================================================== -->
+  <!-- Modal: Objednávka / SimpleShop placeholder -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('checkoutModal')">✕</button>
+      <div class="section-badge" style="margin-bottom: 10px;">Digitální stažení (ZIP)</div>
+      <h3 id="checkoutTitle" style="font-size: 1.2rem; margin-bottom: 6px;">Objednávka</h3>
+      <p id="checkoutPrice" style="font-family: 'Orbitron', sans-serif; color: var(--str); font-size: 1.35rem; font-weight: 800; margin-bottom: 16px;"></p>
+
+      <div style="background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.2); border-radius: 12px; padding: 16px; margin-bottom: 18px; font-size: 0.88rem; color: #cbd5e1;">
+        <p style="margin-bottom: 8px;"><strong>Ukázka platební brány (SimpleShop / QR platba):</strong></p>
+        <p style="color: var(--text-muted);">
+          Sem vložíš svůj prodejní formulář ze <em>SimpleShop.cz</em> nebo odkaz na <em>Gumroad</em>. Po zaplacení kartou nebo QR kódem systém automaticky odešle e-mail se zabezpečeným odkazem ke stažení PDF a STL souborů.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-gold" style="flex: 1;" onclick="simulatePurchase()">Simulovat QR platbu</button>
+        <button class="btn btn-outline" onclick="closeModal('checkoutModal')">Zavřít</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Hlídací pes pro fyzický 3D tisk -->
+  <div class="modal-backdrop" id="watchdogModal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('watchdogModal')">✕</button>
+      <div class="section-badge" style="color: var(--str); margin-bottom: 10px;">Fyzická 3D edice</div>
+      <h3 style="font-size: 1.2rem; margin-bottom: 8px;">Hlídací pes: Tištěná krabice</h3>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+        Nech nám nezávazně e-mail. Jakmile spustíme první várku 3D tištěných figurek a zalaminovaných karet, dáme ti vědět jako prvnímu.
+      </p>
+
+      <!-- Poznámka: Pro ostrý provoz stačí nastavit action="https://formspree.io/f/TVUJ_KOD" -->
+      <form id="watchdogForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <input type="email" id="watchdogEmail" class="modal-input" placeholder="tvuj@email.cz" required>
+        <textarea id="watchdogNote" class="modal-textarea" placeholder="Poznámka (např. zajímají mě i 3D speciálky)..."></textarea>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Odeslat nezávazný zájem</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Potvrzení resetu kampaně -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('resetModal')">✕</button>
+      <h3 style="font-size: 1.15rem; margin-bottom: 10px;">Začít novou výpravu?</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+        Tímto vynuluješ postup všech frakcí na hvězdné mapě v tomto prohlížeči. Pokud si chceš starou kampaň uchovat, zkopíruj si nejdříve svůj Kapitánský kód.
+      </p>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-primary" id="btnConfirmReset" style="flex: 1;">Ano, vynulovat</button>
+        <button class="btn btn-outline" onclick="closeModal('resetModal')">Zrušit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast oznámení -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: HVĚZDNÉ POZADÍ, DATA FRAKCÍ, LODNÍ DENÍK & KAPITÁNSKÝ KÓD
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. ANIMOVANÉ HVĚZDNÉ POZADÍ (RESPONZIVNÍ CANVAS)
+       ------------------------------------------------------------------------ */
+    (function initStarfield() {
+      const canvas = document.getElementById('starfield');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(160, Math.floor((canvas.width * canvas.height) / 9000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.5 + 0.3,
+          a: Math.random() * 0.7 + 0.2,
+          v: Math.random() * 0.015 + 0.004,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      function draw(time) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const s of stars) {
+          const twinkle = 0.55 + 0.45 * Math.sin(time * s.v * 0.1 + s.phase);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(226, 232, 240, ${s.a * twinkle})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(draw);
+    })();
+
+    /* ------------------------------------------------------------------------
+       2. MOBILNÍ NAVIGACE & TOAST POMOCNÍK
+       ------------------------------------------------------------------------ */
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* ------------------------------------------------------------------------
+       3. DATA FRAKCÍ, KARET A 3D MODELŮ
+       Poznámka: Pro vložení vlastních zmenšených obrázků karet nebo 3D renderů
+       stačí do objektu jednotky přidat vlastnost img: 'img/marinak-preview.webp'
+       a v renderUnits() ji vykreslit místo inline SVG.
+       ------------------------------------------------------------------------ */
+    const FACTIONS = {
+      federace: {
+        name: 'Federace',
+        color: '#38bdf8',
+        tagline: 'Ocel, taktika a drtivá palebná podpora z orbity.',
+        unitsCount: '11 jednotek',
+        totalHp: '17 HP',
+        units: [
+          { name: 'Mariňák', count: '5×', hp: '1 HP', special: 'Adrenalin (5–6): Útočí 2×', attack: '4–6 zásah', save: 'Medik 3–6', icon: 'marine' },
+          { name: 'Kluzák', count: '2×', hp: '1 HP', special: 'Miny: 3–4 jedna, 5–6 dvě', attack: '4–6 zásah', save: 'Dron 4–6', icon: 'glider' },
+          { name: 'Tank', count: '2×', hp: '2 HP', special: 'Plošný výstřel (5–6), Opevnění 3–6', attack: '4–5 zásah (6 krit 2 HP)', save: 'Dron 4–6 (Opev. 3–6)', icon: 'tank' },
+          { name: 'Křižník', count: '2×', hp: '3 HP', special: 'Plazmové dělo (5–6): 1 HP', attack: '4–5 zásah (6 krit 2 HP)', save: 'Dron 4–6', icon: 'cruiser' }
+        ]
+      },
+      ul: {
+        name: 'Úl',
+        color: '#c084fc',
+        tagline: 'Rychlý roj krystalových predátorů a žíravá kyselina.',
+        unitsCount: '10 jednotek',
+        totalHp: '17 HP',
+        units: [
+          { name: 'Dravci – pár', count: '4×', hp: '1 HP', special: 'Zuřivost (5–6): Útočí 2× (4×)', attack: '4–6 zásah (2× za pár)', save: 'Pod zem 3–6', icon: 'raptor' },
+          { name: 'Hydra', count: '3×', hp: '2 HP', special: 'Kyselina (5–6): Nejde vykrýt', attack: '4–5 zásah (6 krit 2 HP)', save: 'Regenerace 4–6', icon: 'hydra' },
+          { name: 'Číhač', count: '1×', hp: '2 HP', special: 'Bodce (4–6): 2 pozemní v řadě', attack: '4–5 zásah (6 krit 2 HP)', save: 'Pod zem 4–6', icon: 'lurker' },
+          { name: 'Kolos', count: '1×', hp: '3 HP', special: 'Drtivý sek (5–6): Cíl i soused', attack: '4–5 zásah (6 krit 2 HP)', save: 'Krunýř 4–6', icon: 'colossus' },
+          { name: 'Netopýsek', count: '1×', hp: '2 HP', special: 'Odraz plivance (5–6): +1 cíl', attack: '4–5 zásah (6 krit 2 HP)', save: 'Regenerace 4–6', icon: 'bat' }
+        ]
+      },
+      strazci: {
+        name: 'Strážci',
+        color: '#fbbf24',
+        tagline: 'Prastaří zlatí rytíři, energetické štíty a bouřná magie.',
+        unitsCount: '9 jednotek',
+        totalHp: '19 HP',
+        units: [
+          { name: 'Čepelář', count: '3×', hp: '2 HP', special: 'Výpad (5–6): Útočí 2× za sebou', attack: '4–6 zásah', save: 'Baterie 3–6', icon: 'zealot' },
+          { name: 'Chodec', count: '3×', hp: '2 HP', special: 'Přesný výstřel (5–6) → trefa 2–6', attack: '4–5 zásah (6 krit 2 HP)', save: 'Baterie 4–6', icon: 'walker' },
+          { name: 'Bouřný mág', count: '1×', hp: '1 HP', special: 'Bouře (4–6): Houbička + dlaň', attack: '1–3 ztrácí HP (1 kolo dobíjí)', save: 'Baterie 4–6', icon: 'mage' },
+          { name: 'Mateřská loď', count: '2×', hp: '3 HP', special: 'Roj dronů (5–6): Útočí na 2 cíle', attack: '4–5 zásah (6 krit 2 HP)', save: 'Teleport 4–6', icon: 'mothership' }
+        ]
+      }
+    };
+
+    const ALL_STL_MODELS = [
+      { name: 'Mariňák', faction: 'Federace', note: '25 mm podstavec • bez podpěr' },
+      { name: 'Kluzák (kokpit)', faction: 'Federace', note: 'Uzavřený kokpit • krystalový stojánek' },
+      { name: 'Tank', faction: 'Federace', note: 'Masivní dělo bez antén • lehací 2 HP' },
+      { name: 'Křižník', faction: 'Federace', note: 'Katamaránový trup • 3 HP obr' },
+      { name: 'Dravci (pár)', faction: 'Úl', note: '2 predátoři na společném podstavci' },
+      { name: 'Hydra', faction: 'Úl', note: 'Kyselinový štír • zesílený ocas' },
+      { name: 'Číhač', faction: 'Úl', note: 'Nízký pancéřový trilobit' },
+      { name: 'Kolos', faction: 'Úl', note: 'Těžký nosoroží brouk • 3 HP' },
+      { name: 'Netopýsek', faction: 'Úl', note: 'Plachtící na krystalovém sloupu' },
+      { name: 'Čepelář', faction: 'Strážci', note: 'Halapartna opřená o podstavec' },
+      { name: 'Chodec', faction: 'Strážci', note: 'Robustní dvounohý mech' },
+      { name: 'Bouřný mág', faction: 'Strážci', note: 'Zakuklený mág s krystalem' },
+      { name: 'Mateřská loď', faction: 'Strážci', note: 'Prstencová pyramida • 3 HP' }
+    ];
+
+    function getUnitSvg(type, color) {
+      const svgs = {
+        marine: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><circle cx="50" cy="26" r="11" fill="${color}22"/><path d="M32 44 C32 36 68 36 68 44 L64 72 L36 72 Z" fill="${color}22"/><rect x="46" y="48" width="34" height="9" rx="3" fill="${color}44"/><path d="M40 72 L36 90 M60 72 L64 90" stroke-width="5" stroke-linecap="round"/></svg>`,
+        glider: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><polygon points="50,16 74,48 64,78 36,78 26,48" fill="${color}22"/><polygon points="50,28 60,48 50,58 40,48" fill="${color}55"/><rect x="18" y="54" width="12" height="20" rx="4"/><rect x="70" y="54" width="12" height="20" rx="4"/></svg>`,
+        tank: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><rect x="16" y="56" width="68" height="22" rx="8" fill="${color}22"/><path d="M28 56 L36 38 L64 38 L72 56 Z" fill="${color}33"/><line x1="60" y1="45" x2="90" y2="34" stroke-width="6" stroke-linecap="round"/></svg>`,
+        cruiser: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><path d="M30 22 L42 22 L45 78 L26 72 Z" fill="${color}22"/><path d="M70 22 L58 22 L55 78 L74 72 Z" fill="${color}22"/><rect x="42" y="34" width="16" height="36" rx="4" fill="${color}44"/><path d="M12 52 L28 46 M88 52 L72 46" stroke-width="4"/></svg>`,
+        raptor: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><path d="M22 66 Q45 34 74 44 L86 34" stroke-width="4" stroke-linecap="round"/><path d="M40 50 L28 28 M56 46 L48 22" stroke-width="3"/><path d="M64 48 L76 74 M44 58 L36 82" stroke-width="3.5"/></svg>`,
+        hydra: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><ellipse cx="48" cy="64" rx="24" ry="14" fill="${color}22"/><path d="M66 56 Q84 36 62 20 Q48 16 44 26" stroke-width="5" stroke-linecap="round"/><circle cx="44" cy="26" r="5" fill="#4ade80" stroke="#4ade80"/></svg>`,
+        lurker: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><path d="M20 68 Q50 28 80 68 Z" fill="${color}33"/><path d="M30 68 L22 82 M50 68 L50 84 M70 68 L78 82" stroke-width="3.5"/><path d="M34 48 L22 36 M50 42 L50 26 M66 48 L78 36" stroke-width="2.5"/></svg>`,
+        colossus: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><path d="M24 68 Q46 32 78 44 L84 68 Z" fill="${color}33"/><path d="M26 52 Q12 34 18 18 Q28 34 36 44" fill="${color}55"/><path d="M32 68 L28 84 M54 68 L54 84 M74 68 L78 84" stroke-width="5" stroke-linecap="round"/></svg>`,
+        bat: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><path d="M50 48 Q26 20 12 42 Q26 56 38 58 Q50 64 62 58 Q74 56 88 42 Q74 20 50 48 Z" fill="${color}28"/><circle cx="50" cy="48" r="8" fill="${color}55"/></svg>`,
+        zealot: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><polygon points="50,18 60,30 50,40 40,30" fill="${color}33"/><path d="M34 42 L66 42 L60 76 L40 76 Z" fill="${color}22"/><line x1="74" y1="16" x2="74" y2="86" stroke-width="3.5"/><polygon points="74,16 86,28 74,36" fill="#38bdf8"/></svg>`,
+        walker: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><rect x="34" y="32" width="32" height="24" rx="6" fill="${color}33"/><rect x="24" y="20" width="24" height="10" rx="3" fill="${color}55"/><path d="M40 56 L30 74 L36 86 M60 56 L70 74 L64 86" stroke-width="4.5" stroke-linecap="round"/></svg>`,
+        mage: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><path d="M50 18 L66 42 L72 84 L28 84 L34 42 Z" fill="${color}22"/><polygon points="50,44 58,54 50,64 42,54" fill="#38bdf8" stroke="#bae6fd"/><path d="M22 36 L34 44 M78 36 L66 44" stroke="#38bdf8" stroke-width="3"/></svg>`,
+        mothership: `<svg class="unit-art-svg" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="2.5"><ellipse cx="50" cy="56" rx="38" ry="13" fill="${color}22"/><polygon points="50,18 70,56 30,56" fill="${color}44"/><circle cx="50" cy="44" r="5" fill="#38bdf8"/></svg>`
+      };
+      return svgs[type] || svgs.marine;
+    }
+
+    let currentFaction = 'federace';
+    const factionSection = document.getElementById('frakce');
+    const factionSummary = document.getElementById('factionSummary');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const stlContainer = document.getElementById('stlContainer');
+    const stlGrid = document.getElementById('stlGrid');
+
+    function renderFaction(key) {
+      currentFaction = key;
+      factionSection.setAttribute('data-faction', key);
+      document.querySelectorAll('.faction-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.factionBtn === key);
+      });
+
+      const f = FACTIONS[key];
+      factionSummary.innerHTML = `
+        <div>
+          <h3>${f.name}</h3>
+          <p style="font-size: 0.92rem; color: var(--text-muted);">${f.tagline}</p>
+        </div>
+        <div class="faction-stats-pills">
+          <span class="stat-pill">⚔️ ${f.unitsCount}</span>
+          <span class="stat-pill">❤️ ${f.totalHp}</span>
+          <span class="stat-pill">🔒 Náhled s vodoznakem</span>
+        </div>
+      `;
+
+      cardsGrid.innerHTML = f.units.map(u => `
+        <article class="unit-card" draggable="false">
+          <div class="unit-card-head">
+            <div><span class="unit-name">${u.name}</span> <span class="unit-count">(${u.count})</span></div>
+            <span class="unit-hp">${u.hp}</span>
+          </div>
+          <div class="unit-art-wrap">
+            ${getUnitSvg(u.icon, f.color)}
+            <div class="watermark-overlay">
+              <div class="watermark-line">NÁHLED • SEKTOR 3 • NÁHLED</div>
+              <div class="watermark-line">SEKTOR 3 • SRDCE TRIONU</div>
+              <div class="watermark-line">NÁHLED • SEKTOR 3 • NÁHLED</div>
+            </div>
+          </div>
+          <div class="unit-card-body">
+            <div class="unit-stat-row">
+              <span class="unit-stat-label">Speciálka</span>
+              <span class="unit-stat-val">${u.special}</span>
+            </div>
+            <div class="unit-stat-row">
+              <span class="unit-stat-label">Útok</span>
+              <span class="unit-stat-val">${u.attack}</span>
+            </div>
+            <div class="unit-stat-row">
+              <span class="unit-stat-label">Záchrana</span>
+              <span class="unit-stat-val">${u.save}</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderStlModels() {
+      stlGrid.innerHTML = ALL_STL_MODELS.map(m => `
+        <article class="glass stl-card" draggable="false">
+          <div class="stl-preview-box">
+            <span class="stl-badge">${m.faction}</span>
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            <div class="watermark-overlay">
+              <div class="watermark-line">3D STL • SEKTOR 3</div>
+              <div class="watermark-line">NÁHLED • SEKTOR 3</div>
+            </div>
+          </div>
+          <h4 style="font-family: 'Orbitron', sans-serif; font-size: 0.92rem; margin-bottom: 4px;">${m.name}</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">${m.note}</p>
+        </article>
+      `).join('');
+    }
+
+    document.querySelectorAll('.faction-tab').forEach(btn => {
+      btn.addEventListener('click', () => renderFaction(btn.dataset.factionBtn));
+    });
+
+    const btnViewCards = document.getElementById('btnViewCards');
+    const btnViewStl = document.getElementById('btnViewStl');
+    btnViewCards.addEventListener('click', () => {
+      btnViewCards.classList.add('active');
+      btnViewStl.classList.remove('active');
+      cardsGrid.style.display = 'grid';
+      stlContainer.style.display = 'none';
+    });
+    btnViewStl.addEventListener('click', () => {
+      btnViewStl.classList.add('active');
+      btnViewCards.classList.remove('active');
+      cardsGrid.style.display = 'none';
+      stlContainer.style.display = 'block';
+    });
+
+    /* ------------------------------------------------------------------------
+       4. PŘÍBĚHOVÁ DATA LODNÍHO DENÍKU (5 KAPITOL + 5 MYTOLOGIÍ PRO KAŽDOU FRAKCI)
+       ------------------------------------------------------------------------ */
+    const STORY_DATA = {
+      federace: {
+        name: 'Federace',
+        color: '#38bdf8',
+        chapters: [
+          { title: '1. Signál v mlhovině', text: 'Kluzáky prorazily magnetickou bouři na okraji Sektoru 3. Pod vrakem ztracené průzkumné lodi bliká první modrý maják – v jeho paměti je první dílek mapy k Srdci Trionu!' },
+          { title: '2. Kaňon krystalů', text: 'Mariňáci obsadili opuštěné naleziště. Když Tank odpálil zavalenou skálu, odkryla se stará navigační deska s vyrytým jménem ztraceného kapitána.' },
+          { title: '3. Orbitální dešifrování', text: 'Křižník zachytil na oběžné dráze prastarý satelit. Z jeho vysílání posádka složila třetí souřadnici – poklad není na planetě, ale uvnitř dutého měsíce!' },
+          { title: '4. Brána zapomenutých', text: 'Přes minové pole a trosky starých lodí se Federace probojovala k obří kruhové bráně. Zbývá jediný krok k otevření trezoru Sektoru 3.' },
+          { title: '5. ODHAŘENÍ: Srdce Trionu!', text: 'Trezor se otevírá! Uvnitř září krystalová loď Srdce Trionu – klíč, který otevírá bezpečnou cestu domů i brány do celé galaxie. Posádka Federace vítězí!' }
+        ],
+        myths: [
+          { title: 'Tajný záznam #1: Kdo byl Voran?', text: 'Při ústupu jeskyní našel Mariňák oprýskanou helmu Federace. Voran nebyl vždy tajemným hledačem artefaktů – kdysi velel první výpravě do Sektoru 3.', perk: 'Výhoda do příští bitvy: Federace začíná první tah.' },
+          { title: 'Tajný záznam #2: Živá mlhovina', text: 'Senzory poškozeného Kluzáku odhalily, že mlhovina kolem Sektoru 3 není přírodní – někdo ji záměrně vytvořil, aby poklad ukryl.', perk: 'Výhoda do příští bitvy: Jeden Mariňák má na 1. kolo záchranu 2–6.' },
+          { title: 'Tajný záznam #3: Ztracený křižník', text: 'V hlubinách rokle leží loď stará tisíc let. Její deník varuje: „Srdce Trionu nepatří silnějšímu, ale tomu, kdo ho dokáže ochránit.“', perk: 'Výhoda do příští bitvy: Můžeš 1× přemíchat speciální kartu.' },
+          { title: 'Tajný záznam #4: Skryté tunely', text: 'Ústup odhalil podzemní šachty pod celým bojištěm. Právě tudy se Podzemní červ dostává za záda nepřátel.', perk: 'Výhoda do příští bitvy: Jeden Tank začíná rovnou opevněný.' },
+          { title: 'Tajný záznam #5: Klíč ze tří částí', text: 'Na stěně staré základny je nakreslen znak všech tří frakcí. Stavitelé Trionu zanechali krystal jako zkoušku odvahy.', perk: 'Výhoda do příští bitvy: +1 k prvnímu hodu na speciální útok.' }
+        ]
+      },
+      ul: {
+        name: 'Úl',
+        color: '#c084fc',
+        chapters: [
+          { title: '1. Probuzení v podzemí', text: 'Dravci vycítili chvění hluboko pod povrchem. V krystalové jeskyni pulzuje první prastarý uzel, který k sobě Úl přitahuje jako maják.' },
+          { title: '2. Stezka kyseliny', text: 'Hydry rozpustily zamčenou přepážku staré laboratoře. Za ní se rozzářila hvězdná mapa promítaná z obřího fialového krystalu.' },
+          { title: '3. Křídla nad mlhovinou', text: 'Netopýsek vyletěl nad prachová mračna a zahlédl třetí maják na vrcholu zřícené věže. Cesta k Srdci Trionu se rýsuje.' },
+          { title: '4. Královnino volání', text: 'Kolos prorazil bránu prastarého chrámu. Chvění Srdce Trionu je teď tak silné, že ho cítí každý tvor v Sektoru 3.' },
+          { title: '5. ODHAŘENÍ: Srdce Trionu!', text: 'Úl dosáhl středu dutého měsíce! Srdce Trionu je ve skutečnosti mateřská hvězda, která dokáže uzdravit celou planetu. Úl získává legendární poklad!' }
+        ],
+        myths: [
+          { title: 'Tajný záznam #1: Strážci hnízda', text: 'Při ústupu do nor si Číhač všiml prastarých soch. Úl nejsou bezduché příšery – byli to původní ochránci krystalových jeskyní.', perk: 'Výhoda do příští bitvy: Úl začíná první tah.' },
+          { title: 'Tajný záznam #2: Píseň krystalů', text: 'Krystaly v Sektoru 3 vydávají tichý tón, který slyší jen Královna. Každý další dílek mapy tento zpěv zesiluje.', perk: 'Výhoda do příští bitvy: Jeden pár Dravců má v 1. kole Pod zem 2–6.' },
+          { title: 'Tajný záznam #3: Spící obr', text: 'V hluboké průrvě odpočívá prastarý krunýř větší než celý Křižník. Sektor 3 skrývá tajemství starší než všechny lodě.', perk: 'Výhoda do příští bitvy: Můžeš 1× přemíchat speciální kartu.' },
+          { title: 'Tajný záznam #4: Spojení s Voranem', text: 'Na stěně tunelu je vyrytý znak Voranova artefaktu. Někdo už se kdysi pokusil s Úlem domluvit na míru.', perk: 'Výhoda do příští bitvy: Jedna Hydra má v 1. kole Regeneraci 3–6.' },
+          { title: 'Tajný záznam #5: Paměť roje', text: 'Srdce Trionu uchovává vzpomínky všech posádek, které kdy mlhovinou proletěly.', perk: 'Výhoda do příští bitvy: +1 k prvnímu hodu na speciální útok.' }
+        ]
+      },
+      strazci: {
+        name: 'Strážci',
+        color: '#fbbf24',
+        chapters: [
+          { title: '1. Zlatý kompas', text: 'Čepeláři nalezli v ruinách svatyně první zlatý hranol. Když ho Bouřný mág nabil bleskem, ukázal směr hlouběji do mlhoviny.' },
+          { title: '2. Ozvěna stavitelů', text: 'Chodci vyčistili starý přístav. Mateřská loď zachytila šifrovanou zprávu v dávném jazyce Strážců – druhá souřadnice je vaše!' },
+          { title: '3. Ostrov v bouři', text: 'Uprostřed energetické bouře se vznáší kamenný obelisk. Bouřný mág z něj přečetl třetí dílek mapy k tajnému trezoru.' },
+          { title: '4. Pečeť Trionu', text: 'Zlatá flotila obklíčila dutý měsíc. Poslední energetická pečeť před Srdcem Trionu začíná povolovat.' },
+          { title: '5. ODHAŘENÍ: Srdce Trionu!', text: 'Krystalová klenba se rozestoupila! Strážci aktivovali Srdce Trionu a rozsvítili zapomenutý maják, který přivede všechny ztracené posádky bezpečně domů!' }
+        ],
+        myths: [
+          { title: 'Tajný záznam #1: První kapitán', text: 'Při ústupu do svatyně našli Strážci zlatou destičku – Srdce Trionu postavily kdysi všechny tři národy společně, než je rozdělila bouře.', perk: 'Výhoda do příští bitvy: Strážci začínají první tah.' },
+          { title: 'Tajný záznam #2: Tajemství Bouře', text: 'Blesky Bouřného mága rezonují se samotným jádrem Sektoru 3. Proto dokážou prorazit i nejsilnější štíty.', perk: 'Výhoda do příští bitvy: Bouřný mág má v 1. kole Baterii 3–6.' },
+          { title: 'Tajný záznam #3: Voranův slib', text: 'Starý záznam odhaluje, že Voran hledá artefakty proto, aby už žádná loď v Sektoru 3 nezůstala uvězněná.', perk: 'Výhoda do příští bitvy: Můžeš 1× přemíchat speciální kartu.' },
+          { title: 'Tajný záznam #4: Skrytý teleport', text: 'Mateřské lodě dokážou zachytit energetické proudy z trezoru a přenést jednotky mimo nebezpečí.', perk: 'Výhoda do příští bitvy: Jeden Chodec má v 1. kole +1 k hodu.' },
+          { title: 'Tajný záznam #5: Poslední hádanka', text: 'Poklad Sektoru 3 není zlato, ale hvězdný motor, který dokáže vrátit čas jediné bitvy.', perk: 'Výhoda do příští bitvy: +1 k prvnímu hodu na speciální útok.' }
+        ]
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       5. STAV KAMPANĚ, LOCALSTORAGE & KAPITÁNSKÝ KÓD
+       Formát kódu: S3-F{0-5}U{0-5}G{0-5}-M{0-5}{0-5}{0-5}
+       ------------------------------------------------------------------------ */
+    const STORAGE_KEY = 'sektor3_campaign_v1';
+    let state = {
+      wins: { federace: 0, ul: 0, strazci: 0 },
+      myths: { federace: 0, ul: 0, strazci: 0 }
+    };
+    let activeLibFaction = 'federace';
+
+    function encodeCaptainCode(s) {
+      return `S3-F${s.wins.federace}U${s.wins.ul}G${s.wins.strazci}-M${s.myths.federace}${s.myths.ul}${s.myths.strazci}`;
+    }
+
+    function decodeCaptainCode(code) {
+      const clean = code.trim().toUpperCase();
+      const match = clean.match(/^S3-F([0-5])U([0-5])G([0-5])-M([0-5])([0-5])([0-5])$/);
+      if (!match) return null;
+      return {
+        wins: { federace: +match[1], ul: +match[2], strazci: +match[3] },
+        myths: { federace: +match[4], ul: +match[5], strazci: +match[6] }
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* Bezpečné ignorování při omezeném úložišti */ }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.wins && parsed.myths) state = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function renderStarMap() {
+      const layer = document.getElementById('mapNodesLayer');
+      const paths = {
+        federace: [
+          [75, 265], [120, 245], [168, 224], [214, 202], [258, 181]
+        ],
+        ul: [
+          [525, 265], [480, 245], [432, 224], [386, 202], [342, 181]
+        ],
+        strazci: [
+          [300, 38], [300, 62], [300, 86], [300, 110], [300, 132]
+        ]
+      };
+      const colors = { federace: '#38bdf8', ul: '#c084fc', strazci: '#fbbf24' };
+
+      let svgHtml = '';
+      for (const f of ['federace', 'ul', 'strazci']) {
+        const w = state.wins[f];
+        paths[f].forEach(([cx, cy], idx) => {
+          const unlocked = idx < w;
+          svgHtml += `
+            <circle cx="${cx}" cy="${cy}" r="${unlocked ? 8 : 5.5}"
+              fill="${unlocked ? colors[f] : '#0f172a'}"
+              stroke="${colors[f]}"
+              stroke-width="${unlocked ? 2.5 : 1.5}"
+              opacity="${unlocked ? 1 : 0.45}"/>
+          `;
+        });
+      }
+      layer.innerHTML = svgHtml;
+
+      document.getElementById('progFed').textContent = `${state.wins.federace} / 5`;
+      document.getElementById('progUl').textContent = `${state.wins.ul} / 5`;
+      document.getElementById('progStr').textContent = `${state.wins.strazci} / 5`;
+      document.getElementById('captainCodeDisplay').textContent = encodeCaptainCode(state);
+    }
+
+    function renderLibrary() {
+      const f = STORY_DATA[activeLibFaction];
+      const wCount = state.wins[activeLibFaction];
+      const mCount = state.myths[activeLibFaction];
+
+      document.getElementById('libChaptersList').innerHTML = f.chapters.map((ch, i) => {
+        const unlocked = i < wCount;
+        return `
+          <div class="entry-item ${unlocked ? 'unlocked' : 'locked'}" ${unlocked ? 'onclick="this.classList.toggle(\'open\')"' : ''}>
+            <div class="entry-head">
+              <span>${unlocked ? '📖 ' + ch.title : '🔒 Kapitola ' + (i + 1) + ' (zašifrováno)'}</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">${unlocked ? 'Číst ▾' : 'Vyhraj ' + (i + 1) + '. bitvu'}</span>
+            </div>
+            ${unlocked ? `<div class="entry-content">${ch.text}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('libMythList').innerHTML = f.myths.map((m, i) => {
+        const unlocked = i < mCount;
+        return `
+          <div class="entry-item ${unlocked ? 'unlocked' : 'locked'}" ${unlocked ? 'onclick="this.classList.toggle(\'open\')"' : ''}>
+            <div class="entry-head">
+              <span>${unlocked ? '🔮 ' + m.title : '🔒 Tajný záznam #' + (i + 1) + ' (zašifrováno)'}</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">${unlocked ? 'Číst ▾' : 'Odhal při ústupu'}</span>
+            </div>
+            ${unlocked ? `<div class="entry-content">${m.text}<div class="perk-badge">✦ ${m.perk}</div></div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* Zápis výsledku bitvy */
+    document.getElementById('btnLogBattle').addEventListener('click', () => {
+      const winner = document.getElementById('winnerSelect').value;
+      const loser = document.getElementById('loserSelect').value;
+
+      if (winner === loser) {
+        showToast('Vyber dvě různé frakce – vítěze a poraženého.');
+        return;
+      }
+
+      if (state.wins[winner] < 5) state.wins[winner]++;
+      if (state.myths[loser] < 5) state.myths[loser]++;
+
+      saveState();
+      renderStarMap();
+      activeLibFaction = winner;
+      document.querySelectorAll('.lib-tab').forEach(t => t.classList.toggle('active', t.dataset.lib === winner));
+      renderLibrary();
+
+      // Zobrazit dramatický panel
+      const winData = STORY_DATA[winner];
+      const loseData = STORY_DATA[loser];
+      const ch = winData.chapters[state.wins[winner] - 1];
+      const myth = loseData.myths[state.myths[loser] - 1];
+
+      document.getElementById('revealWinnerBox').innerHTML = `
+        <span class="story-tag" style="background: ${winData.color}25; color: ${winData.color};">🏆 Vítěz: ${winData.name} (${state.wins[winner]}/5)</span>
+        <h4>${ch.title}</h4>
+        <p>${ch.text}</p>
+      `;
+
+      document.getElementById('revealLoserBox').innerHTML = `
+        <span class="story-tag" style="background: ${loseData.color}25; color: ${loseData.color};">🔮 Ústup: ${loseData.name}</span>
+        <h4>${myth.title}</h4>
+        <p>${myth.text}</p>
+        <div class="perk-badge">✦ ${myth.perk}</div>
+      `;
+
+      const revealPanel = document.getElementById('revealPanel');
+      revealPanel.classList.add('visible');
+      revealPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast('Bitva zapsána! Kapitánský kód byl aktualizován.');
+    });
+
+    document.getElementById('btnCloseReveal').addEventListener('click', () => {
+      document.getElementById('revealPanel').classList.remove('visible');
+    });
+
+    /* Kopírování a načítání Kapitánského kódu */
+    document.getElementById('btnCopyCode').addEventListener('click', () => {
+      const code = encodeCaptainCode(state);
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Kapitánský kód ${code} zkopírován!`);
+      } catch (e) {
+        showToast(`Tvůj kód: ${code}`);
+      }
+      document.body.removeChild(temp);
+    });
+
+    document.getElementById('btnLoadCode').addEventListener('click', () => {
+      const input = document.getElementById('loadCodeInput').value;
+      const decoded = decodeCaptainCode(input);
+      if (!decoded) {
+        showToast('Neplatný formát kódu. Zkus např. S3-F2U1G0-M120');
+        return;
+      }
+      state = decoded;
+      saveState();
+      renderStarMap();
+      renderLibrary();
+      document.getElementById('loadCodeInput').value = '';
+      showToast('Kampaň úspěšně načtena z Kapitánského kódu!');
+    });
+
+    document.getElementById('btnResetCampaign').addEventListener('click', () => openModal('resetModal'));
+    document.getElementById('btnConfirmReset').addEventListener('click', () => {
+      state = { wins: { federace: 0, ul: 0, strazci: 0 }, myths: { federace: 0, ul: 0, strazci: 0 } };
+      saveState();
+      renderStarMap();
+      renderLibrary();
+      document.getElementById('revealPanel').classList.remove('visible');
+      closeModal('resetModal');
+      showToast('Nová výprava do Sektoru 3 zahájena!');
+    });
+
+    document.querySelectorAll('.lib-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeLibFaction = tab.dataset.lib;
+        document.querySelectorAll('.lib-tab').forEach(t => t.classList.toggle('active', t === tab));
+        renderLibrary();
+      });
+    });
+
+    /* ------------------------------------------------------------------------
+       6. E-SHOP & HLÍDACÍ PES MODÁLY
+       ------------------------------------------------------------------------ */
+    function openCheckoutModal(title, price) {
+      document.getElementById('checkoutTitle').textContent = title;
+      document.getElementById('checkoutPrice').textContent = price;
+      openModal('checkoutModal');
+    }
+
+    function simulatePurchase() {
+      closeModal('checkoutModal');
+      showToast('Děkujeme! Zde proběhne přesměrování na SimpleShop / stažení ZIPu.');
+    }
+
+    function openWatchdogModal() {
+      openModal('watchdogModal');
+    }
+
+    document.getElementById('watchdogForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('watchdogEmail').value;
+      closeModal('watchdogModal');
+      document.getElementById('watchdogForm').reset();
+      showToast(`Zájem pro ${email} byl zaznamenán. Ozveme se!`);
+    });
+
+    /* Zavírání modálů kliknutím mimo okno */
+    document.querySelectorAll('.modal-backdrop').forEach(b => {
+      b.addEventListener('click', (e) => {
+        if (e.target === b) b.classList.remove('open');
+      });
+    });
+
+    /* ------------------------------------------------------------------------
+       INICIALIZACE PŘI NAČTENÍ STRÁNKY
+       ------------------------------------------------------------------------ */
+    loadState();
+    renderFaction('federace');
+    renderStlModels();
+    renderStarMap();
+    renderLibrary();
+  </script>
+</body>
+</html>
